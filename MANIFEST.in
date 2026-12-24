@@ -1,0 +1,4 @@
+include docs/*.md
+include examples/*.yml
+include packaging/*.service packaging/*.sh
+include tests/*.py

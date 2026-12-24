@@ -1,0 +1,32 @@
+# Example only. Preview first: live tasks can delete files.
+archive:
+  client: qbittorrent
+  host: http://127.0.0.1:8080
+  username: $(QBT_USERNAME)
+  password: $(QBT_PASSWORD)
+  sample_interval: 15s
+  local_storage: /
+  protect:
+    category: &keep
+      include: [keep, archive]
+      ignore_case: true
+  tasks:
+    expire:
+      filters: seeding_time > 7d
+      actions: &delete
+        - remove: {delete_data: true}
+    reclaim_ssd:
+      conditions:
+        - free_space: {name: ssd, path: /, below: 50GiB}
+      filters: status("completed")
+      sort: [{seeding_time: desc}]
+      limits: [{reclaim: ssd.deficit}]
+      actions: *delete
+    archive:
+      filters:
+        all:
+          - category: *keep
+          - completion_age >= 1d
+      sort: [{completion_age: desc}]
+      actions:
+        - relocate: /mnt/archive

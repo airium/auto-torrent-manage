@@ -1,0 +1,34 @@
+# Example only. Preview first: live tasks can delete files.
+racing:
+  client: qbittorrent
+  host: http://127.0.0.1:8080
+  username: $(QBT_USERNAME)
+  password: $(QBT_PASSWORD)
+  sample_interval: 15s
+  local_storage: /
+  tasks:
+    expire:
+      filters: seeding_time > 14d
+      actions: &delete
+        - remove: {delete_data: true}
+    oversize:
+      filters: size > 128GiB
+      actions: *delete
+    early_speed:
+      filters: status("NormalDownloading") and downloaded > 2GiB and average_download_speed > 25MiB/s
+      actions: *delete
+    sustained_speed:
+      filters: >
+        status("NormalDownloading") and downloaded > 10GiB
+        and progress < 50% and average_download_speed > 20MiB/s
+      actions: *delete
+    low_demand:
+      filters: status("NormalDownloading") and downloaded > 2GiB and leecher < 3
+      actions: *delete
+    reclaim_ssd:
+      conditions:
+        - free_space: {name: ssd, path: /, below: 40GiB}
+      filters: status("completed")
+      sort: [{seeding_time: desc}]
+      limits: [{reclaim: ssd.deficit}]
+      actions: *delete
