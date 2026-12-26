@@ -33,6 +33,20 @@ glibc. The executable bundles Python; it is not a fully static ELF.
 Set `ATM_TEST_EXECUTABLE` to the absolute path of the extracted `atm` binary
 to run the daemon and optional integration tests against the bundle.
 
+## Releases
+
+Change `__version__` in `src/atm/__init__.py` to the next `X.Y.Z` and push
+to `master`. After CI passes, the release job builds and tests the Linux
+x86-64 PyInstaller archive, tags that commit as `vX.Y.Z` and publishes
+the archive and its SHA-256 checksum. A matching version tag push also
+triggers the job. Existing tags are never moved.
+
+Only the latest published release is retained. Before deleting previous
+releases and their assets, the job downloads the new archive, checks its
+checksum and confirms GitHub marks it latest. Drafts and Git tags are kept.
+Rerun the release job if cleanup is interrupted. A superseded version cannot
+replace a newer published version.
+
 ## Layout
 
 - `config`, `vocabulary`, `expression`: validate and compile policies before login.

@@ -18,3 +18,63 @@ jobs:
       - run: ruff check . && ruff format --check .
       - run: pytest -q
       - run: atm validate -c examples/retention.yml
+
+  release:
+    needs: test
+    if: >-
+      github.event_name == 'push' && !github.event.deleted &&
+      (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-release
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Detect a new ATM version
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ $GITHUB_REF_TYPE == branch ]] && git diff --quiet "$BEFORE" HEAD -- src/atm/__init__.py; then
+            exit 0
+          fi
+          version=$(PYTHONPATH=src python -c 'from atm import __version__; print(__version__)')
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $version"; exit 1; }
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match ATM $version"
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/v$version" &&
+             [[ $(git rev-parse "refs/tags/v$version^{commit}") != "$GITHUB_SHA" ]]; then
+            echo "v$version already belongs to another commit; not releasing"
+            exit 0
+          fi
+          echo "number=$version" >> "$GITHUB_OUTPUT"
+      - name: Build and test the Linux x86-64 bundle
+        if: steps.version.outputs.number
+        env:
+          VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          python -m pip install '.[test,bundle]'
+          packaging/build.sh
+          target="auto-torrent-manage-$VERSION-linux-x86_64"
+          (cd dist && sha256sum -c "$target.tar.gz.sha256")
+          tar -xzf "dist/$target.tar.gz" -C "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP/$target" && sha256sum -c SHA256SUMS)
+          export ATM_TEST_EXECUTABLE="$RUNNER_TEMP/$target/atm"
+          "$ATM_TEST_EXECUTABLE" --version | grep -Fx "Auto Torrent Manage (atm) $VERSION"
+          pytest -q tests/test_daemon.py
+      - name: Publish, verify downloads and retain only the latest release
+        if: steps.version.outputs.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.number }}
+        run: packaging/release.sh

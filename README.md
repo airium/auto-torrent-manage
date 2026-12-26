@@ -12,7 +12,11 @@ session and torrent samples across tasks. It needs no web server or database.
 
 ## Quick start
 
-Use the standalone Linux executable, or install this checkout with Python 3.11+:
+Download the [latest Linux x86-64 release](https://github.com/airium/auto-torrent-manage/releases/latest).
+Verify the archive with its accompanying `.sha256` file, extract it and use
+`./atm` from the extracted directory. No Python installation is required.
+
+Alternatively, install this checkout with Python 3.11+:
 
 ```sh
 python3 -m venv .venv
