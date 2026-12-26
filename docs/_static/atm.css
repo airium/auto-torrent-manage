@@ -1,0 +1,133 @@
+.atm-start p, .atm-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+.atm-start a, .atm-demo button {
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-background-border);
+  padding: .45rem .8rem;
+  border-radius: .45rem;
+  font-weight: 600;
+  font-size: .94rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.atm-start a:first-child, .atm-start a:hover, .atm-demo button:hover {
+  background: #00675f;
+  color: white;
+}
+.atm-flow ol {
+  counter-reset: stage;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.atm-flow ol li {
+  position: relative;
+  padding: .55rem .7rem .55rem 3.35rem;
+  margin: .45rem 0;
+  background: var(--color-background-secondary);
+  border-radius: .55rem;
+  border: 1px solid var(--color-background-border);
+}
+.atm-flow li p { margin: 0; line-height: 1.4; }
+.atm-flow li a { display: block; text-decoration: none; }
+.atm-flow li a::after { content: ""; position: absolute; inset: 0; }
+.atm-flow li:hover, .atm-flow li:focus-within { border-color: var(--color-brand-primary); }
+.atm-flow li::before {
+  counter-increment: stage;
+  content: counter(stage, decimal-leading-zero);
+  position: absolute;
+  top: calc(50% - 1rem);
+  left: .6rem;
+  border-radius: 50%;
+  background: #00675f;
+  color: white;
+  font: 600 .85rem/2rem monospace;
+  text-align: center;
+  width: 2rem;
+}
+.atm-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 1.55rem;
+  top: calc(50% + 1rem);
+  height: calc(100% - 1.42rem);
+  border-left: 2px solid #64af9f;
+  z-index: 1;
+}
+.atm-flow li:nth-child(2)::before { background: #8b5313; }
+.atm-flow li:last-child::before { background: #4458a4; }
+.atm-demo, .atm-lookup {
+  border: 1px solid var(--color-background-border);
+  background: var(--color-background-secondary);
+  border-radius: .75rem;
+  padding: 1rem;
+  margin: 1.2rem 0;
+}
+.atm-demo label, .atm-lookup label { font-weight: 600; display: block; }
+.atm-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.atm-demo input, .atm-demo select, .atm-lookup input { accent-color: #008478; }
+.atm-controls input, .atm-controls select, .atm-lookup input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: .4rem 0;
+}
+.atm-controls select, .atm-lookup input, .atm-demo button {
+  border: 1px solid var(--color-background-border);
+  background: var(--color-background-primary);
+  color: var(--color-foreground-primary);
+  border-radius: .35rem;
+  font: inherit;
+  padding: .4rem;
+}
+.atm-demo output { float: right; font-weight: normal; }
+.atm-options { margin-top: .4rem; justify-content: space-between; }
+.atm-demo summary { cursor: pointer; color: var(--color-brand-content); font-weight: 600; }
+.atm-demo table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; font-size: .92rem; }
+.atm-demo td, .atm-demo th { text-align: left; padding: .3rem; border-bottom: 1px solid var(--color-background-border); }
+.atm-picked { color: var(--color-brand-content); font-weight: bold; background: #00847814; }
+.atm-track { margin: 1rem 0; height: .7rem; position: relative; display: flex; background: var(--color-background-border); }
+.atm-track #present { background: #528ec5; }
+.atm-track #recovered { background: #14a48a; }
+.atm-track i { position: absolute; height: 1.25rem; width: 3px; top: -.28rem; background: var(--color-foreground-primary); }
+.atm-demo pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .86rem; }
+.atm-lookup ~ section table code { white-space: normal; overflow-wrap: anywhere; }
+.atm-lookup[hidden], .atm-demo[hidden], .atm-lookup ~ section[hidden], .atm-lookup ~ section tr[hidden] { display: none !important; }
+@media (max-width: 36rem) {
+  .atm-controls { grid-template-columns: 1fr; gap: .45rem; }
+  .atm-demo { padding: .65rem; }
+  .atm-demo table { font-size: .78rem; }
+  .atm-demo th, .atm-demo td { padding: .32rem .1rem; }
+}
+.atm-lookup ~ section td:first-child code,
+#configuration-keys td:first-child code { display: block; width: fit-content; margin-bottom: .2rem; }
+.atm-lookup ~ section td:first-child code:first-child,
+#configuration-keys td:first-child code:first-child { color: var(--color-brand-primary); font-weight: bold; }
+@media (max-width: 40rem) {
+  .atm-lookup ~ section table, .atm-lookup ~ section tbody,
+  #configuration-keys section:not(#expressions-and-units) table,
+  #configuration-keys section:not(#expressions-and-units) tbody { display: block; }
+  .atm-lookup ~ section thead, #configuration-keys section:not(#expressions-and-units) thead {
+    position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
+  }
+  .atm-lookup ~ section tr, #configuration-keys section:not(#expressions-and-units) tr {
+    display: block; padding: .55rem; border-bottom: 1px solid var(--color-background-border);
+  }
+  .atm-lookup ~ section td, #configuration-keys section:not(#expressions-and-units) td {
+    display: block; padding: .15rem; border: 0;
+  }
+  .atm-lookup ~ section td:nth-child(2)::before { content: "Unit: "; }
+}
+.atm-lookup ~ section td:first-child code:not(:first-child),
+#configuration-keys td:first-child code:not(:first-child) {
+  display: inline-block;
+  margin-right: .2rem;
+  font-size: .82em;
+}
+.atm-lookup ~ section td:first-child code:first-child,
+#configuration-keys td:first-child code:first-child { margin-bottom: .45rem; }
+.atm-lookup ~ section td:nth-child(2) p { display: inline; }

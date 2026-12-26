@@ -1,0 +1,17 @@
+home:
+  client: qbittorrent
+  host: http://127.0.0.1:8080
+  username: $(QBT_USERNAME)
+  password: $(QBT_PASSWORD)
+  local_storage: /ssd
+  tasks:
+    reclaim:
+      mode: observe
+      interval: 1m
+      conditions:
+        - free_space: {name: ssd, path: /ssd, below: 50GiB}
+      filters: status("completed") and category("disposable")
+      sort: [{seeding_time: desc}]
+      limits: [{reclaim: ssd.deficit}]
+      actions:
+        - remove: {delete_data: true}

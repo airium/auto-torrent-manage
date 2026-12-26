@@ -19,8 +19,19 @@ jobs:
       - run: pytest -q
       - run: atm validate -c examples/retention.yml
 
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install . -r docs/requirements.txt
+      - run: sphinx-build -W --keep-going -E -b html docs build/docs
+      - run: for policy in examples/*.yml; do atm validate -c "$policy"; done
+
   release:
-    needs: test
+    needs: [test, docs]
     if: >-
       github.event_name == 'push' && !github.event.deleted &&
       (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
@@ -63,7 +74,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.number }}
         run: |
-          python -m pip install '.[test,bundle]'
+          python -m pip install '.[test,bundle]' -r docs/requirements.txt
           packaging/build.sh
           target="auto-torrent-manage-$VERSION-linux-x86_64"
           (cd dist && sha256sum -c "$target.tar.gz.sha256")

@@ -1,4 +1,5 @@
-include docs/*.md
+include .readthedocs.yaml
+recursive-include docs *.md *.py *.txt *.svg *.css *.js
 include examples/*.yml
 include packaging/*.service packaging/*.sh
 include tests/*.py

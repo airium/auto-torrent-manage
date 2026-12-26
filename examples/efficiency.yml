@@ -1,0 +1,14 @@
+seedbox:
+  client: qbittorrent
+  host: http://127.0.0.1:8080
+  username: $(QBT_USERNAME)
+  password: $(QBT_PASSWORD)
+  sample_interval: 15s
+  tasks:
+    review:
+      mode: observe
+      interval: 1m
+      filters: >
+        status("NormalDownloading") and downloaded > 2GiB
+        and download_speed_60s > 20MiB/s and ratio_60s < 0.2
+      actions: [{add_tag: review}]

@@ -1,0 +1,18 @@
+home:
+  client: qbittorrent
+  host: http://127.0.0.1:8080
+  username: $(QBT_USERNAME)
+  password: $(QBT_PASSWORD)
+  tasks:
+    slow_lane:
+      mode: observe
+      interval: 1m
+      conditions: [{download_speed: {above: 80MiB/s}}]
+      filters: category("background") and download_speed > 2MiB/s
+      actions: [{download_limit: 2MiB/s}]
+    restore:
+      mode: observe
+      interval: 1m
+      conditions: [{download_speed: {below: 40MiB/s}}]
+      filters: category("background")
+      actions: [{download_limit: 0}]

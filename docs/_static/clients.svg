@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 272" role="img" aria-labelledby="title">
+  <title id="title">One ATM process, two independent clients, five scheduled tasks</title>
+  <rect width="700" height="272" rx="16" fill="#102d38"/>
+  <g fill="none" stroke="#76b6b7" stroke-width="2">
+    <path d="M350 53v20H150v21m200-21h140v21M150 141v22H83v22m67-22h67v22M490 141v44m0-22H356v22m134-22h134v22"/>
+  </g>
+  <g fill="#96edd8">
+    <rect x="255" y="13" width="190" height="40" rx="8"/>
+    <rect x="51" y="94" width="198" height="47" rx="8"/>
+    <rect x="391" y="94" width="198" height="47" rx="8"/>
+  </g>
+  <g text-anchor="middle" font-family="system-ui, sans-serif" font-size="18">
+    <g fill="#102d38" font-weight="700">
+      <text x="350" y="39">ATM</text><text x="150" y="124">Client: home</text><text x="490" y="124">Client: seedbox</text>
+    </g>
+    <g fill="#214753">
+      <rect x="21" y="185" width="124" height="68" rx="8"/><rect x="155" y="185" width="124" height="68" rx="8"/>
+      <rect x="294" y="185" width="124" height="68" rx="8"/><rect x="428" y="185" width="124" height="68" rx="8"/>
+      <rect x="562" y="185" width="124" height="68" rx="8"/>
+    </g>
+    <g fill="#fff">
+      <text x="83" y="212">Organize</text><text x="217" y="212">Review</text>
+      <text x="356" y="212">Throttle</text><text x="490" y="212">Reclaim</text><text x="624" y="212">Archive</text>
+    </g>
+    <g fill="#ffd58b" font-size="16">
+      <text x="83" y="237">Every 5m</text><text x="217" y="237">Daily</text>
+      <text x="356" y="237">Every 15s</text><text x="490" y="237">Every 1m</text><text x="624" y="237">Every 1h</text>
+    </g>
+  </g>
+</svg>

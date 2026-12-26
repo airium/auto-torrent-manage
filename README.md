@@ -1,31 +1,36 @@
 # Auto Torrent Manage (ATM)
 
-Run qBittorrent policies from YAML, once or on a schedule. ATM shares a client
-session and torrent samples across tasks. It needs no web server or database.
+[![CI](https://github.com/airium/auto-torrent-manage/actions/workflows/ci.yml/badge.svg)](https://github.com/airium/auto-torrent-manage/actions/workflows/ci.yml)
+[Documentation](https://auto-torrent-manage.readthedocs.io/en/latest/) ·
+[Download](https://github.com/airium/auto-torrent-manage/releases/latest) ·
+[Examples](examples/)
 
-- **Manage storage:** expire old seeds, reclaim a disk-space deficit in priority
-  order, or move completed torrents to another filesystem.
-- **Measure activity:** use rolling transfer rates, upload/download ratios,
-  progress and swarm counts alongside tags, categories and other metadata.
-- **Check a policy before enabling it:** preview actions, explain a match, or
-  compare two configurations against the same recorded samples.
+Automate qBittorrent with YAML. Tag old seeds, throttle downloads or move
+completed torrents off an SSD. Run a single executable, once or continuously,
+without a database or a second WebUI.
 
-## Quick start
+## How it works
 
-Download the [latest Linux x86-64 release](https://github.com/airium/auto-torrent-manage/releases/latest).
-Verify the archive with its accompanying `.sha256` file, extract it and use
-`./atm` from the extracted directory. No Python installation is required.
+One ATM process can manage several clients. Each client has its own connection
+and shares torrent measurements across its tasks.
 
-Alternatively, install this checkout with Python 3.11+:
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install .
-. .venv/bin/activate
+```mermaid
+flowchart LR
+    A["Schedule<br/>When?"] --> B{"Conditions<br/>Proceed?"}
+    B -->|Yes| C["Filters<br/>Which torrents?"]
+    B -->|No| X[Skip]
+    C --> D["Sort<br/>Which first?"] --> E["Limits<br/>How many?"] --> F["Actions<br/>Do what?"]
 ```
 
-Save this as `config.yml`. Adjust the WebUI address and set `QBT_USERNAME` and
-`QBT_PASSWORD` in your environment. The example **only observes**; it never writes tags.
+For example, check every minute, proceed only when the SSD has less than
+50 GiB free, and select completed disposable torrents, longest seeded first.
+Stop when the projected recovery covers the deficit.
+[Try the interactive walkthrough](https://auto-torrent-manage.readthedocs.io/en/latest/walkthrough.html).
+
+## Try a task without changing anything
+
+Most tasks need just a filter and an action. This one previews an `old` tag
+for torrents seeded longer than a week:
 
 ```yaml
 home:
@@ -35,33 +40,34 @@ home:
   password: $(QBT_PASSWORD)
   tasks:
     review:
-      interval: 1m
       mode: observe
-      filters: seeding_time > 30d and last_activity > 7d
-      actions:
-        - add_tag: review
+      filters: seeding_time > 7d
+      actions: [{add_tag: old}]
 ```
+
+1. Extract the [Linux x86-64 archive](https://github.com/airium/auto-torrent-manage/releases/latest).
+   No Python installation is needed.
+2. Save the YAML as `config.yml`, adjust the WebUI address and export
+   `QBT_USERNAME` and `QBT_PASSWORD` in your shell.
+3. From the extracted directory, run:
 
 ```sh
-atm validate -c config.yml
-atm preview -c config.yml
-atm explain -c config.yml -t review
-atm help seed
+./atm validate -c config.yml
+./atm preview -c config.yml
+./atm explain -c config.yml -t review
 ```
 
-Change `mode` to `live` to apply this rule with `atm run` (once) or `atm daemon`
-(continuous). **Live is the default when mode is omitted.** Use `--view` for a
-global preview, including with the daemon.
+**Live is the default if you omit `mode`.** Preview any new policy before
+using `run` or `daemon`. Some [examples](examples/) delete data.
 
-## More
+## Learn more
 
-- [Configuration and CLI guide](docs/guide.md) · [systemd unit](packaging/atm.service)
-- [Retention](examples/retention.yml) · [Storage tiers](examples/archive.yml) · [Racing](examples/racing.yml)
-- [Development, testing and standalone builds](docs/development.md)
+- [Your first task](https://auto-torrent-manage.readthedocs.io/en/latest/start.html) · [Recipes](https://auto-torrent-manage.readthedocs.io/en/latest/recipes.html)
+- [Counter and alias lookup](https://auto-torrent-manage.readthedocs.io/en/latest/counters.html) · [CLI](https://auto-torrent-manage.readthedocs.io/en/latest/cli.html)
+- [Development and builds](docs/development.md) · [systemd unit](packaging/atm.service)
 
-The examples illustrate **destructive** policies. Review paths, protected
-categories and thresholds before using them. ATM targets qBittorrent 5.x and
-is tested with 5.2.4. Use a local Linux filesystem for allocation checks and moves.
+ATM targets qBittorrent 5.x and is tested with 5.2.4. Local storage checks
+and cross-filesystem moves require access to the same files as qBittorrent.
 
 ## License
 

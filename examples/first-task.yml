@@ -1,0 +1,12 @@
+home:
+  client: qbittorrent
+  host: http://127.0.0.1:8080
+  username: $(QBT_USERNAME)
+  password: $(QBT_PASSWORD)
+  tasks:
+    mark_old:
+      mode: observe
+      interval: 1h
+      filters: seeding_time > 7d and category("disposable")
+      actions:
+        - add_tag: old
